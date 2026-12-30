@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>微信客户跟进助手 · 离线版</title>
+<style>
+:root{--ink:#142e2a;--g:#096949;--soft:#e5f5ec;--muted:#566e69;--line:#dce5e1;--base:#f4f7f5;--bg:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,textarea,select,input{font:inherit;color:inherit}button,select{cursor:pointer}
+button,.field,input,textarea,select{min-height:40px;border-radius:9px;background:#fff;border:1px solid #cedbd5;padding:8px 14px;transition:.12s}
+button{font-weight:550;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;line-height:1.35}
+button:hover{border-color:#6ca98f;background:#f3fbf6}button:active{transform:translateY(1px)}button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--g);color:#fff;border-color:var(--g)}button.primary:hover{background:#075138}
+button.ghost{border:0;color:var(--g);background:transparent;padding:6px}button.ghost:hover{background:#eff8f3}
+button.danger{color:#ac3d37}button.sm{padding:6px 10px;font-size:13px;min-height:33px}
+input,textarea{width:100%;font-weight:400;line-height:1.55}textarea{resize:vertical;display:block}input::placeholder,textarea::placeholder{color:#7e908a}
+:focus-visible{outline:3px solid #a3d4c4;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1220px;margin:auto;padding:0 36px}
+header{background:white;border-bottom:1px solid var(--line)}header .wrap{min-height:76px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.gap{gap:16px}.grow{flex:1;min-width:0}
+h1,h2,h3,p{margin:0}h1{font-size:19px;font-weight:660;letter-spacing:.3px}h2{font-size:20px}h3{font-size:16px}
+.sub,small{color:var(--muted);font-size:13px;font-weight:400;line-height:1.65}
+.mark{background:var(--g);border-radius:12px;padding:8px;display:flex;align-items:center}svg{vertical-align:middle;flex:none}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#507168}
+.status:before,.dot{content:"";display:inline-block;width:7px;height:7px;background:#2c9d6e;border-radius:50%}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 7px #12382403}
+#intro{padding-top:clamp(36px,7vh,90px);max-width:800px;margin:auto}
+#intro h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.6px}#intro p{margin:8px 0 24px;font-size:15px}
+#start,#addContent{padding:27px 30px}#addContent{padding:0}
+.box{border-radius:13px;background:#f3faf6;padding:20px;display:flex;align-items:center;gap:15px;border:1px dashed #91bfa9;flex-wrap:wrap}
+.fileicon{color:var(--g);display:flex;align-items:center}.label{display:block;font-size:13px;font-weight:600;margin:18px 0 7px}
+#paste{padding:14px;background:#fcfdfc;min-height:118px}
+footer{padding:22px 0;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;justify-content:center;flex-wrap:wrap}
+#board{padding-top:28px}.capsule{font-size:12px;padding:3px 10px;border-radius:20px;background:var(--soft);color:#16654a;display:inline-block;white-space:nowrap}
+#tabs{display:flex;gap:8px;margin:20px 0;overflow:auto;padding-bottom:3px}
+#tabs button{font-size:13px;border-color:transparent;color:var(--muted);background:transparent;gap:10px}
+#tabs b{font-variant-numeric:tabular-nums;font-size:15px}
+#tabs button.on{background:#183f36;color:#fff}#tabs button:hover:not(.on){background:white;border-color:var(--line)}
+.grid{display:grid;grid-template-columns:minmax(330px,1fr) minmax(342px,.91fr);gap:20px;align-items:start}
+#listPanel{overflow:hidden}.listbar{padding:18px 20px;border-bottom:1px solid var(--line)}
+#list{max-height:clamp(390px,59vh,720px);overflow-y:auto}
+.item{width:100%;text-align:left;justify-content:space-between;gap:12px;position:relative;border:0;border-radius:0;border-bottom:1px solid #edf1ef;padding:16px 20px;min-height:77px}
+.item.sel{background:#ebf7f0;box-shadow:inset 4px 0 var(--g)}
+.avatar{width:38px;height:38px;background:#e8f0ec;border-radius:12px;color:#397059;display:grid;place-items:center;font-weight:600;flex:none}
+.sel .avatar{background:#c4e9d5;color:#085438}
+.cut{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.bad0{color:#5a6c66;background:#ecf0ed}.bad1{color:#995c02;background:#fff2d8}.bad3,.bad4{color:#99534e;background:#f8ecea}
+.pager{padding:12px 18px;border-top:1px solid var(--line)}#detail{padding:23px}
+.contact{padding:15px 0 18px;border-bottom:1px solid var(--line);margin-bottom:17px;overflow-wrap:anywhere}
+.copyline{background:#f3f7f5;padding:10px 12px;border-radius:10px;margin:6px 0 14px;font-size:15px;overflow-wrap:anywhere}
+.copyline strong{font:600 18px/1.55 ui-monospace,Menlo,monospace;letter-spacing:.1px}
+.msg{white-space:pre-line}#detail textarea{min-height:64px}.stack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rule{border:0;border-top:1px solid var(--line);margin:18px 0}
+dialog{width:min(720px,95vw);max-height:92dvh;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 26px 70px #132a2330;padding:26px}
+dialog::backdrop{background:#0c241d59}#dialogBody{margin-top:14px}.preview{overflow:auto;margin:14px 0;max-height:240px;border:1px solid var(--line);border-radius:9px}
+table{font-size:13px;text-align:left;border-collapse:collapse;min-width:100%}th,td{padding:9px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+th{background:#f1f7f3}select{max-width:100%;width:100%}.preview select{min-width:104px;font-size:13px;padding:4px;min-height:34px}
+#toast{position:fixed;z-index:5;bottom:28px;left:50%;transform:translateX(-50%);background:#183e33;color:white;padding:11px 18px;border-radius:12px;box-shadow:0 5px 18px #0001;max-width:94%;width:max-content}
+#warning,.warn{color:#894d0e;background:#fff3db;border-radius:9px;padding:10px 14px;margin:12px 0;white-space:pre-line}
+.center{text-align:center;padding:50px 18px;color:var(--muted)}.mt{margin-top:16px}.titlegroup{overflow-wrap:anywhere;min-width:0}
+@media(max-width:850px){.wrap{padding:0 18px}.grid{grid-template-columns:minmax(0,1fr);gap:14px}#list{max-height:218px}#intro{padding-top:28px}#tabs{margin:12px 0}#tabs button{padding:8px 9px}#board{padding-top:18px}#detail{padding:18px}header .wrap{min-height:65px}#start{padding:18px}.box{gap:10px;padding:14px}.item{padding:12px 16px;min-height:68px}.fileicon{display:none}.listbar{padding:13px}.pager{padding:7px 14px}}
+@media(max-width:520px){.wrap{padding:0 12px}.status{font-size:11px}h1{font-size:16px}.mark{padding:6px}.row{gap:7px}dialog{padding:18px}#intro p{font-size:14px;margin-bottom:16px}.box .grow{flex-basis:100%}button{padding:8px 10px}.stack{gap:7px}#intro h2{font-size:23px}.label{margin-top:14px}.avatar{display:none}.copyline{padding:9px}#tabs{gap:3px}}
+</style></head><body>
+<header><div class="wrap row between"><div class="row"><div class="mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h13a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM2 8h4m-4 8h4"/><circle cx="13" cy="9.5" r="2.5"/><path d="M8.7 17c.7-4.2 7.9-4.2 8.6 0"/></svg></div><h1>微信客户跟进助手</h1></div><span class="status" id="saveStatus">离线使用</span></div></header>
+<main class="wrap">
+<div id="warning" role="status" hidden></div>
+<section id="intro">
+<h2>从一份微信号名单开始</h2><p class="sub">整理联系人、准备验证语，发出申请后标记进度。名单保存在本机浏览器，不会上传。</p>
+<div class="panel" id="start">
+<div id="addContent"><input type="file" id="fileIn" accept=".xlsx,.csv,.tsv,.txt" hidden>
+<div class="box"><div class="fileicon"><svg width="34" height="38" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h13l8 8v22a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM20 2v9h8M10 17h13M10 22h13M10 27h13M16 17v10"/></svg></div><div class="grow"><h3>导入客户表格</h3><div class="sub">拖入 .xlsx、.csv 或 .txt 文件，可自选对应列</div></div><button data-a="file" class="primary">选择文件</button></div>
+<label class="label" for="paste">或直接粘贴微信号、手机号或 Excel 表格</label>
+<textarea id="paste" rows="4" placeholder="每行一个微信号，如&#10;example_001&#10;example_002&#10;多列数据可以连同表头一起复制"></textarea>
+<div class="row between mt"><button data-a="tpl" class="ghost">下载 Excel 模板 ↓</button><button data-a="preview" id="previewBtn">预览并去重 →</button></div>
+<div id="importWarn" role="alert" hidden class="warn"></div>
+</div></div></section>
+<section id="board" hidden>
+<div class="row between"><h2>客户名单</h2><div class="row"><button data-a="prefs" class="ghost">验证语设置</button><button data-a="export">导出 Excel ↓</button><button class="primary" data-a="add">＋ 导入名单</button></div></div>
+<nav id="tabs" aria-label="按状态筛选"></nav>
+<div class="grid">
+<section class="panel" id="listPanel"><div class="listbar"><input id="search" type="search" aria-label="搜索名单" placeholder="搜索微信号、手机号、公司或姓名"></div><div id="list"></div><div class="row between pager" id="pager"></div></section>
+<section class="panel" id="detail"></section>
+</div></section>
+<footer><span>请在微信里核对并发送好友申请。更换浏览器、移动文件或清除缓存前，请先导出备份。</span><button class="ghost sm" data-a="help">使用说明</button><button class="danger ghost sm" id="clearBtn" data-a="clear" hidden>清空名单</button></footer>
+</main>
+
+<dialog id="dialog"><div class="row between"><h2 id="dialogTitle"></h2><button class="sm ghost" data-a="close">关闭 ✕</button></div><div id="dialogBody"></div><div id="dialogError" class="warn" role="alert" hidden></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="xlsx.js"></script>
+<script src="app.js"></script>
+</body></html>
